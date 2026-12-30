@@ -97,108 +97,90 @@ label.add{display:block;font-size:11px;color:#a5a8ae;cursor:pointer;margin-top:6
 </main>
 <script>
 const I = [
-  {id: 0, name: 'Предмет 1', img: 'img1.png', cost: 100},
-  {id: 1, name: 'Предмет 2', img: 'img2.png', cost: 200},
-  {id: 2, name: 'Предмет 3', img: 'img3.png', cost: 300},
-  {id: 3, name: 'Предмет 4', img: 'img4.png', cost: 400},
-  {id: 4, name: 'Предмет 5', img: 'img5.png', cost: 500},
-  {id: 5, name: 'Предмет 6', img: 'img6.png', cost: 600},
-  {id: 6, name: 'Предмет 7', img: 'img7.png', cost: 700},
-  {id: 7, name: 'Предмет 8', img: 'img8.png', cost: 800}
+  {id: 0, name: 'Меч', img: 'sword.png', cost: 100},
+  {id: 1, name: 'Щит', img: 'shield.png', cost: 200},
+  {id: 2, name: 'Книга', img: 'book.png', cost: 300},
+  {id: 3, name: 'Головной уборка', img: 'helmet.png', cost: 400},
+  {id: 4, name: 'Шлем', img: 'helmet.png', cost: 500},
+  {id: 5, name: 'Кулаки', img: 'gloves.png', cost: 600},
+  {id: 6, name: 'Штанины', img: 'pants.png', cost: 700},
+  {id: 7, name: 'Ботинки', img: 'boots.png', cost: 800}
 ];
 
 const P = [25, 100, 50, 500, 25, 200, 50, 1000];
-const C = ['#55585f', '#3f4248', '#55585f', '#3f4248', '#55585f', '#3f4248', '#55585f', '#2f7d4c'];
+const SHARD = [10, 20, 30, 40, 50, 60, 70, 80];
 
-const S = {
-  c: 1000,
-  inv: [],
-  busy: false
-};
-
-function draw() {
-  const pct = chance();
-  document.querySelector('#pct').textContent = pct.toFixed(1) + '%';
-  document.querySelector('#dial').style.background = `conic-gradient(#7fdc9a 0 ${pct}%,#45484f ${pct}% 100%)`;
-  document.querySelector('#go').disabled = S.busy || !pct;
-
+const draw = () => {
   document.querySelectorAll('.item').forEach(item => {
     item.classList.remove('sel');
   });
+  document.querySelector('#bal').textContent = S.c;
+  document.querySelector('#from').innerHTML = '';
+  document.querySelector('#to').innerHTML = '';
+  document.querySelector('#inv').innerHTML = '';
+  document.querySelector('#targets').innerHTML = '';
 
-  if (pct > 0) {
-    document.querySelector(`.item[data-b="${S.inv[S.inv.length - 1]}"]`).classList.add('sel');
-  } else {
-    document.querySelector(`.item[data-k="${S.inv[S.inv.length - 1]}"]`).classList.add('sel');
-  }
+  I.forEach(item => {
+    const div = document.createElement('div');
+    div.classList.add('item');
+    div.dataset.buy = item.id;
+    div.innerHTML = `
+      <div class="pic" style="background-image: url(${item.img})"></div>
+      <div>${item.name}</div>
+      <div>${item.cost} кристаллов</div>
+      <button class="buy">Купить</button>
+      <label class="add">
+        <input type="file" accept="image/*">
+        Добавить изображение
+      </label>
+    `;
+    document.querySelector('#inv').appendChild(div);
+  });
 
-  document.querySelector('#msg').textContent = '';
-}
+  document.querySelectorAll('.buy').forEach(button => {
+    button.addEventListener('click', () => {
+      if (S.c < I[button.dataset.buy].cost || S.busy) return;
+      S.c -= I[button.dataset.buy].cost;
+      S.inv.push(button.dataset.buy);
+      draw();
+    });
+  });
 
-function chance() {
-  return Math.random() * 100;
-}
+  document.querySelectorAll('.add input').forEach(input => {
+    input.addEventListener('change', () => {
+      const item = input.closest('.item');
+      item.querySelector('.pic').style.backgroundImage = `url(${URL.createObjectURL(input.files[0])})`;
+    });
+  });
 
-document.querySelector('#go').onclick = () => {
-  if (S.busy || chance() === 0) return;
-  S.busy = true;
-  const pct = chance();
-  const roll = Math.random() * 100;
-  const win = roll < pct;
-  const k = S.inv[S.inv.length - 1];
-  const target = win ? S.inv[S.inv.length - 1] = S.inv[S.inv.length - 1] : S.inv[S.inv.length - 1] = Math.floor(Math.random() * 8);
-  try { localStorage.setItem('upcraft3', JSON.stringify(S)) } catch (e) {}
-  S.busy = false;
-  draw();
-  setTimeout(() => {
-    document.querySelector('#msg').textContent = win ? '🎉 Получен: ' + I[target].name : '💥 Предмет сгорел';
-    document.querySelector('#msg').style.color = win ? '#7fdc9a' : '#ff7b7b';
-  }, 4100);
+  document.querySelectorAll('.item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (S.busy) return;
+      item.classList.toggle('sel');
+      const sel = document.querySelectorAll('.item.sel');
+      if (sel.length === 2) {
+        const from = sel[0].dataset.buy;
+        const to = sel[1].dataset.buy;
+        const chance = Math.random() * 100;
+        const shard = Math.floor(Math.random() * SHARD.length);
+        if (chance < P[from]) {
+          S.c += SHARD[shard];
+          draw();
+          document.querySelector('#msg').textContent = `Вы получили ${SHARD[shard]} шарнов!`;
+        } else {
+          draw();
+          document.querySelector('#msg').textContent = `Апгрейд не удался!`;
+        }
+      }
+    });
+  });
 };
 
-document.querySelector('#spin').onclick = () => {
-  const i = Math.floor(Math.random() * 8);
-  document.querySelector('#spin').disabled = true;
-  document.querySelector('#wmsg').textContent = '';
-  S.busy = true;
-  const rot = 2160 + ((360 - i * 45 - document.querySelector('#wheel').style.transform.replace(/[^0-9.]/g, '') % 360) + 360) % 360;
-  document.querySelector('#wheel').style.transform = `rotate(${rot}deg)`;
-  setTimeout(() => {
-    S.c += P[i];
-    draw();
-    document.querySelector('#wmsg').textContent = '+' + P[i] + ' кристаллов!';
-    document.querySelector('#spin').disabled = false;
-  }, 4100);
+const S = {
+  c: 1000
 };
 
-document.querySelectorAll('.item').forEach(item => {
-  item.addEventListener('click', () => {
-    if (S.busy) return;
-    item.classList.toggle('sel');
-  });
-});
-
-document.querySelectorAll('.buy').forEach(button => {
-  button.addEventListener('click', () => {
-    if (S.c < I[button.dataset.buy].cost || S.busy) return;
-    S.c -= I[button.dataset.buy].cost;
-    S.inv.push(button.dataset.buy);
-    draw();
-  });
-});
-
-document.querySelectorAll('.add').forEach(label => {
-  label.addEventListener('click', () => {
-    label.querySelector('input').click();
-  });
-});
-
-document.querySelectorAll('.add input').forEach(input => {
-  input.addEventListener('change', () => {
-    const item = input.closest('.item');
-    item.querySelector('.pic').style.backgroundImage = `url(${URL.createObjectURL(input.files[0])})`;
-  });
-});
+draw();
 
 document.querySelectorAll('[data-t]').forEach(button => {
   button.addEventListener('click', () => {
@@ -207,26 +189,17 @@ document.querySelectorAll('[data-t]').forEach(button => {
   });
 });
 
-document.querySelectorAll('[data-sell]').forEach(button => {
-  button.addEventListener('click', () => {
-    if (S.busy) return;
-    const sellIndex = button.dataset.sell;
-    S.c += I[S.inv[sellIndex]].cost;
-    S.inv.splice(sellIndex, 1);
+document.querySelector('#spin').addEventListener('click', () => {
+  if (S.busy) return;
+  S.busy = true;
+  const rot = Math.random() * 360;
+  document.querySelector('#wheel').style.transition = 'transform 4s';
+  document.querySelector('#wheel').style.transform = `rotate(${rot}deg)`;
+  setTimeout(() => {
+    S.busy = false;
+    document.querySelector('#wheel').style.transition = '';
     draw();
-  });
+  }, 4000);
 });
-
-document.querySelectorAll('[data-buy]').forEach(button => {
-  button.addEventListener('click', () => {
-    if (S.c < I[button.dataset.buy].cost || S.busy) return;
-    S.c -= I[button.dataset.buy].cost;
-    S.inv.push(button.dataset.buy);
-    draw();
-  });
-});
-
-draw();
 </script>
 </body></html>
-
