@@ -1,171 +1,232 @@
----
-layout: default
-title: Робукс Апгрейдер
----
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UpCraft — апгрейдер</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;color:#e9eaec;min-height:100vh;background:radial-gradient(circle at 50% 0,#3a3d43,#232529 55%,#1a1b1e);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:44px 44px}
+html{background:#1c1d20}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.item .pic{font-size:30px;font-weight:900}
+.bg i{position:absolute;bottom:-60px;width:var(--s);height:var(--s);left:var(--x);border:3px solid #7fdc9a;clip-path:none;border-radius:30%;transform:rotate(45deg);opacity:0;animation:rise var(--t) linear infinite;animation-delay:var(--d)}
+@keyframes rise{10%{opacity:.22}85%{opacity:.12}to{transform:translateY(-115vh) rotate(405deg)}}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 24px;background:#0d0e20cc;border-bottom:2px solid #ffffff14}
+.logo{font-size:26px;font-weight:900;letter-spacing:1px}.logo b{color:#00e58a}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:#2a2c52;box-shadow:0 4px 0 #0006}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+button:disabled{opacity:.45;cursor:default}
+button.on,.go{background:linear-gradient(180deg,#1ff29a,#00b368);color:#04200f}
+.bal{background:#000a;padding:9px 16px;border-radius:30px;font-weight:900;border:2px solid #00e58a66}
+.coin{display:inline-block;width:15px;height:15px;background:linear-gradient(135deg,#6ef,#85f);transform:rotate(45deg);border-radius:3px;margin-right:8px}
+main{max-width:1150px;margin:auto;padding:24px 14px}
+section{display:none}section.show{display:block}
+h2{margin:6px 0 16px;font-size:24px}
+.panel{background:#191a38d9;border:2px solid #ffffff12;border-radius:20px;padding:20px}
+.arena{display:grid;grid-template-columns:1fr 340px 1fr;gap:16px;align-items:stretch}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:220px;gap:8px;color:#a9abd6}
+.slot .ico{font-size:80px}
+.dial{position:relative;width:300px;height:300px;margin:auto;border-radius:50%;background:#2b2d55;box-shadow:0 0 45px #7a5cff66}
+.dial:after{content:"";position:absolute;inset:26px;border-radius:50%;background:#121329}
+.needle{position:absolute;inset:0;z-index:2}
+.needle:after{content:"";position:absolute;left:calc(50% - 13px);top:-6px;border:13px solid transparent;border-top:28px solid #fff;filter:drop-shadow(0 0 6px #fff)}
+.pct{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:46px;font-weight:900}
+.pct small{font-size:14px;color:#a9abd6}
+.center{text-align:center}.center .go{font-size:20px;width:100%;max-width:300px;margin-top:18px}
+#msg{min-height:30px;font-size:20px;font-weight:900;margin-top:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.item{background:linear-gradient(180deg,#22244a,color-mix(in srgb,var(--r) 45%,#191a38));border-bottom:4px solid var(--r);border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;outline:2px solid transparent;transition:.15s}
+.item:hover{transform:translateY(-4px)}.item.sel{outline-color:#fff}
+.item .ico{font-size:42px}.item div{font-size:13px;font-weight:700}
+.item button{margin-top:8px;padding:6px 10px;font-size:12px}
+.wheelbox{position:relative;width:min(440px,100%);margin:auto;aspect-ratio:1;padding:16px;border-radius:50%;background:conic-gradient(#ffd24a,#ff8a00,#ffd24a,#ff8a00,#ffd24a);box-shadow:0 0 60px #ffb52e77}
+#wheel{width:100%;height:100%;border-radius:50%;transition:transform 4s cubic-bezier(.12,.75,.1,1);position:relative;border:6px solid #12132b;overflow:hidden;pointer-events:none}
+#wheel span{position:absolute;inset:0;text-align:center;padding-top:8%;font-size:22px;font-weight:900;text-shadow:0 2px 3px #000}
+.hub{position:absolute;inset:39%;border-radius:22%;background:#12132b;border:5px solid #ffd24a;display:flex;align-items:center;justify-content:center;font-size:40px}
+.pin{position:absolute;left:calc(50% - 18px);top:-8px;z-index:3;border:18px solid transparent;border-top:38px solid #fff;filter:drop-shadow(0 3px 4px #000)}
+footer{text-align:center;color:#8284ad;font-size:12px;padding:20px}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ page.title }}</title>
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-  <style>
-    body {
-      background: url('https://example.com/background.jpg') no-repeat center center fixed;
-      background-size: cover;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, sans-serif;
-    }
-    .container {
-      padding: 50px;
-      text-align: center;
-      color: #fff;
-    }
-    .section {
-      margin-bottom: 50px;
-    }
-    .btn {
-      background-color: #007bff;
-      border-color: #007bff;
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 5px;
-      text-decoration: none;
-      display: inline-block;
-    }
-    .btn:hover {
-      background-color: #0056b3;
-      border-color: #004085;
-    }
-    .wheel {
-      width: 200px;
-      height: 200px;
-      margin: 50px auto;
-      position: relative;
-      border-radius: 50%;
-      background: radial-gradient(circle, #007bff, #0056b3);
-    }
-    .wheel .slice {
-      position: absolute;
-      width: 200px;
-      height: 200px;
-      border-radius: 50%;
-      background: white;
-      clip-path: polygon(50% 50%, 100% 50%, 75% 25%, 100% 0%);
-    }
-    .wheel .slice:nth-child(1) {
-      transform: rotate(0deg);
-    }
-    .wheel .slice:nth-child(2) {
-      transform: rotate(45deg);
-    }
-    .wheel .slice:nth-child(3) {
-      transform: rotate(90deg);
-    }
-    .wheel .slice:nth-child(4) {
-      transform: rotate(135deg);
-    }
-    .wheel .slice:nth-child(5) {
-      transform: rotate(180deg);
-    }
-    .wheel .slice:nth-child(6) {
-      transform: rotate(225deg);
-    }
-    .wheel .slice:nth-child(7) {
-      transform: rotate(270deg);
-    }
-    .wheel .slice:nth-child(8) {
-      transform: rotate(315deg);
-    }
-    .wheel .slice:hover {
-      transform: scale(1.2);
-    }
-    #bet-input {
-      margin-top: 20px;
-      padding: 10px;
-      width: 200px;
-      border: none;
-      border-radius: 5px;
-      font-size: 16px;
-    }
-    #bet-button {
-      margin-top: 10px;
-      padding: 10px 20px;
-      border: none;
-      border-radius: 5px;
-      font-size: 16px;
-      background-color: #007bff;
-      color: #fff;
-      cursor: pointer;
-    }
-    #bet-button:hover {
-      background-color: #0056b3;
-    }
-  </style>
-</head>
-<body>
-  <div class="container mt-5">
-    <h1>Апгрейд робуксов</h1>
-    <p>Покупайте геймпасы и выигрывайте эксклюзивные робуксы!</p>
-
-    <div class="section">
-      <h2>Покупка геймпасов</h2>
-      <p>Выберите и приобретайте геймпасы с различными преимуществами!</p>
-      <ul>
-        <li>Базовый геймпас - 100 робуксов</li>
-        <li>Премиальный геймпас - 500 робуксов</li>
-        <li>Эксклюзивный геймпас - 1000 робуксов</li>
-      </ul>
-      <a href="/exchange/" class="btn btn-primary">Обменять робуксы</a>
-    </div>
-
-    <div class="section">
-      <h2>Обмен робуксов</h2>
-      <p>Обменивайте свои робуксы на эксклюзивные модели!</p>
-      <form action="/exchange/" method="post">
-        <label for="robux-count">Количество робуксов:</label>
-        <input type="number" id="robux-count" name="robux-count" required>
-        <label for="robux-to-exchange">Выберите робукс для обмена:</label>
-        <select id="robux-to-exchange" name="robux-to-exchange" required>
-          <option value="rare">Редкий робукс</option>
-          <option value="exclusive">Эксклюзивный робукс</option>
-        </select>
-        <button type="submit" class="btn btn-primary">Обменять робуксы</button>
-      </form>
-    </div>
-
-    <div class="section">
-      <h2>Играйте на робуксы</h2>
-      <p>Играйте на робуксы с шансом выигрыша!</p>
-      <div class="wheel">
-        <div class="slice"></div>
-        <div class="slice"></div>
-        <div class="slice"></div>
-        <div class="slice"></div>
-        <div class="slice"></div>
-        <div class="slice"></div>
-        <div class="slice"></div>
-        <div class="slice"></div>
-      </div>
-      <input type="number" id="bet-input" placeholder="Ввести сумму">
-      <button id="bet-button" class="btn btn-primary">Играть</button>
-    </div>
+header,.panel{background:#2a2c31ee;border-color:#ffffff14}
+button{background:#3b3e45;box-shadow:none;border-radius:8px}
+button.on,.go{background:#e9eaec;color:#17181a}
+.logo b{color:#7fdc9a}.bal{border-color:#ffffff22}
+.coin{background:#7fdc9a;transform:none;border-radius:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hero{text-align:center}.hero .dial{width:380px;height:380px;max-width:92vw;max-height:92vw;box-shadow:0 0 0 10px #2a2c31,0 0 0 12px #ffffff1c,0 20px 60px #0008;animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 10px #2a2c31,0 0 0 12px #7fdc9a66,0 0 50px #7fdc9a33}}
+.dial:after{background:#1d1e22}
+.pair{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px}
+.pair .slot{width:220px;min-height:150px;padding:12px}.pair .go{width:240px;margin:0}
+.item{background:#33363c;border-bottom:3px solid var(--r);outline-color:transparent}
+.item.sel{outline-color:#7fdc9a}
+.pic{width:100%;aspect-ratio:1;border-radius:8px;background:#24262a center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:var(--r);margin-bottom:6px}
+.slot .pic{width:100px}
+label.add{display:block;font-size:11px;color:#a5a8ae;cursor:pointer;margin-top:6px;text-decoration:underline}
+.wheelbox{background:#4a4d54;box-shadow:0 20px 60px #0008}.hub{border-color:#e9eaec}
+@media(max-width:850px){.cols{grid-template-columns:1fr}}
+</style></head><body>
+<div class="bg">
+<i style="--s:14px;--x:4%;--t:11s;--d:-0s"></i><i style="--s:21px;--x:27%;--t:14s;--d:-2s"></i><i style="--s:28px;--x:50%;--t:17s;--d:-4s"></i><i style="--s:35px;--x:73%;--t:20s;--d:-6s"></i><i style="--s:42px;--x:96%;--t:23s;--d:-8s"></i><i style="--s:19px;--x:22%;--t:11s;--d:-10s"></i><i style="--s:26px;--x:45%;--t:14s;--d:-12s"></i><i style="--s:33px;--x:68%;--t:17s;--d:-14s"></i><i style="--s:40px;--x:91%;--t:20s;--d:-16s"></i><i style="--s:17px;--x:17%;--t:23s;--d:-18s"></i><i style="--s:24px;--x:40%;--t:11s;--d:-20s"></i><i style="--s:31px;--x:63%;--t:14s;--d:-22s"></i><i style="--s:38px;--x:86%;--t:17s;--d:-24s"></i><i style="--s:15px;--x:12%;--t:20s;--d:-26s"></i>
+</div>
+<header>
+<div class="logo">UP<b>CRAFT</b></div>
+<nav><button data-t="up" class="on">Апгрейд</button><button data-t="wh">Колесо</button><button data-t="shop">Магазин</button></nav>
+<div class="bal"><span class="coin"></span><span id="bal"></span></div>
+</header>
+<main>
+<section id="up" class="show">
+  <div class="hero">
+    <div class="dial" id="dial"><div class="pct"><span id="pct">0%</span><small>шанс апгрейда</small></div><div class="needle" id="needle"></div></div>
+    <div class="pair"><div class="panel slot" id="from"></div><button class="go" id="go">АПГРЕЙД</button><div class="panel slot" id="to"></div></div>
+    <div id="msg"></div>
   </div>
+  <div class="cols">
+    <div class="panel"><h2>Мой инвентарь</h2><div class="grid" id="inv"></div></div>
+    <div class="panel"><h2>Что хочу получить</h2><div class="grid" id="targets"></div></div>
+  </div>
+</section>
+<section id="wh" class="center">
+  <h2>Колесо удачи — бесплатно</h2>
+  <div class="wheelbox"><div id="wheel"></div><div class="hub"><span id="spin">Сделать вращение</span></div></div>
+  <div id="wmsg"></div>
+</section>
+<section id="shop" class="center">
+  <h2>Магазин</h2>
+  <div id="store"></div>
+</section>
+</main>
+<script>
+const I = [
+  {id: 0, name: 'Предмет 1', img: 'img1.png', cost: 100},
+  {id: 1, name: 'Предмет 2', img: 'img2.png', cost: 200},
+  {id: 2, name: 'Предмет 3', img: 'img3.png', cost: 300},
+  {id: 3, name: 'Предмет 4', img: 'img4.png', cost: 400},
+  {id: 4, name: 'Предмет 5', img: 'img5.png', cost: 500},
+  {id: 5, name: 'Предмет 6', img: 'img6.png', cost: 600},
+  {id: 6, name: 'Предмет 7', img: 'img7.png', cost: 700},
+  {id: 7, name: 'Предмет 8', img: 'img8.png', cost: 800}
+];
 
-  <script>
-    document.getElementById('bet-button').addEventListener('click', function() {
-      const bet = document.getElementById('bet-input').value;
-      if (bet > 0) {
-        const chances = [2, 4, 8, 35, 55, 75];
-        const randomIndex = Math.floor(Math.random() * chances.length);
-        const result = chances[randomIndex];
-        alert(`Выигрыш: ${result} x ${bet} робуксов`);
-      } else {
-        alert('Введите сумму больше 0');
-      }
-    });
-  </script>
-</body>
-</html>
+const P = [25, 100, 50, 500, 25, 200, 50, 1000];
+const C = ['#55585f', '#3f4248', '#55585f', '#3f4248', '#55585f', '#3f4248', '#55585f', '#2f7d4c'];
+
+const S = {
+  c: 1000,
+  inv: [],
+  busy: false
+};
+
+function draw() {
+  const pct = chance();
+  document.querySelector('#pct').textContent = pct.toFixed(1) + '%';
+  document.querySelector('#dial').style.background = `conic-gradient(#7fdc9a 0 ${pct}%,#45484f ${pct}% 100%)`;
+  document.querySelector('#go').disabled = S.busy || !pct;
+
+  document.querySelectorAll('.item').forEach(item => {
+    item.classList.remove('sel');
+  });
+
+  if (pct > 0) {
+    document.querySelector(`.item[data-b="${S.inv[S.inv.length - 1]}"]`).classList.add('sel');
+  } else {
+    document.querySelector(`.item[data-k="${S.inv[S.inv.length - 1]}"]`).classList.add('sel');
+  }
+
+  document.querySelector('#msg').textContent = '';
+}
+
+function chance() {
+  return Math.random() * 100;
+}
+
+document.querySelector('#go').onclick = () => {
+  if (S.busy || chance() === 0) return;
+  S.busy = true;
+  const pct = chance();
+  const roll = Math.random() * 100;
+  const win = roll < pct;
+  const k = S.inv[S.inv.length - 1];
+  const target = win ? S.inv[S.inv.length - 1] = S.inv[S.inv.length - 1] : S.inv[S.inv.length - 1] = Math.floor(Math.random() * 8);
+  try { localStorage.setItem('upcraft3', JSON.stringify(S)) } catch (e) {}
+  S.busy = false;
+  draw();
+  setTimeout(() => {
+    document.querySelector('#msg').textContent = win ? '🎉 Получен: ' + I[target].name : '💥 Предмет сгорел';
+    document.querySelector('#msg').style.color = win ? '#7fdc9a' : '#ff7b7b';
+  }, 4100);
+};
+
+document.querySelector('#spin').onclick = () => {
+  const i = Math.floor(Math.random() * 8);
+  document.querySelector('#spin').disabled = true;
+  document.querySelector('#wmsg').textContent = '';
+  S.busy = true;
+  const rot = 2160 + ((360 - i * 45 - document.querySelector('#wheel').style.transform.replace(/[^0-9.]/g, '') % 360) + 360) % 360;
+  document.querySelector('#wheel').style.transform = `rotate(${rot}deg)`;
+  setTimeout(() => {
+    S.c += P[i];
+    draw();
+    document.querySelector('#wmsg').textContent = '+' + P[i] + ' кристаллов!';
+    document.querySelector('#spin').disabled = false;
+  }, 4100);
+};
+
+document.querySelectorAll('.item').forEach(item => {
+  item.addEventListener('click', () => {
+    if (S.busy) return;
+    item.classList.toggle('sel');
+  });
+});
+
+document.querySelectorAll('.buy').forEach(button => {
+  button.addEventListener('click', () => {
+    if (S.c < I[button.dataset.buy].cost || S.busy) return;
+    S.c -= I[button.dataset.buy].cost;
+    S.inv.push(button.dataset.buy);
+    draw();
+  });
+});
+
+document.querySelectorAll('.add').forEach(label => {
+  label.addEventListener('click', () => {
+    label.querySelector('input').click();
+  });
+});
+
+document.querySelectorAll('.add input').forEach(input => {
+  input.addEventListener('change', () => {
+    const item = input.closest('.item');
+    item.querySelector('.pic').style.backgroundImage = `url(${URL.createObjectURL(input.files[0])})`;
+  });
+});
+
+document.querySelectorAll('[data-t]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('section').forEach(section => section.classList.toggle('show', section.id === button.dataset.t));
+    document.querySelectorAll('nav button').forEach(btn => btn.classList.toggle('on', btn === button));
+  });
+});
+
+document.querySelectorAll('[data-sell]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (S.busy) return;
+    const sellIndex = button.dataset.sell;
+    S.c += I[S.inv[sellIndex]].cost;
+    S.inv.splice(sellIndex, 1);
+    draw();
+  });
+});
+
+document.querySelectorAll('[data-buy]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (S.c < I[button.dataset.buy].cost || S.busy) return;
+    S.c -= I[button.dataset.buy].cost;
+    S.inv.push(button.dataset.buy);
+    draw();
+  });
+});
+
+draw();
+</script>
+</body></html>
+
